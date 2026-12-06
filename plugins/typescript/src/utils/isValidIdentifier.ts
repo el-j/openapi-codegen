@@ -1,4 +1,4 @@
-import ts from "typescript";
+import { LanguageVariant, SyntaxKind, createScanner } from "typescript/ast";
 
 /**
  * Determines whether the given text parses as a standalone identifier.
@@ -8,20 +8,17 @@ import ts from "typescript";
  * @see https://github.com/ajafff/tsutils/blob/03b4df15d14702f9c7a128ac3fae77171778d613/util/util.ts#L642
  */
 export const isValidIdentifier = (text: string) => {
-  const scanner = ts.createScanner(
-    ts.ScriptTarget.ESNext,
-    false,
-    undefined,
-    text
-  );
-  scanner.scan();
-  const isId =
-    typeof scanner.isIdentifier === "function"
-      ? scanner.isIdentifier()
-      : scanner.getToken() === ts.SyntaxKind.Identifier;
-  const start =
-    typeof scanner.getTokenStart === "function"
-      ? scanner.getTokenStart()
-      : scanner.getTokenPos();
-  return isId && start === 0 && scanner.getTokenEnd() === text.length;
+  if (text.length === 0) return false;
+
+  const scanner = createScanner(false, LanguageVariant.Standard, text);
+  const token = scanner.scan();
+  if (
+    token !== SyntaxKind.Identifier &&
+    !(scanner.isIdentifier() && !scanner.isReservedWord())
+  ) {
+    return false;
+  }
+
+  const end = scanner.getTokenStart() + scanner.getTokenText().length;
+  return end === text.length;
 };

@@ -1,6 +1,7 @@
 import { camelCase } from "case-anything";
 import { get } from "lodash-es";
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 import { createNamedImport } from "./createNamedImport.js";
 import { createNamespaceImport } from "./createNamespaceImport.js";
 import {
@@ -85,7 +86,9 @@ export const getUsedImports = (
         imports.utils.imports.add(serverErrorStatus);
       }
     }
-    return ts.forEachChild(node, visitor);
+    return typeof node.forEachChild === "function"
+      ? node.forEachChild(visitor)
+      : undefined;
   };
 
   ts.visitNodes(f.createNodeArray(nodes), visitor);
