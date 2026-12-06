@@ -1,4 +1,5 @@
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat, { factory as f } from "../typescript.js";
 import * as c from "case-anything";
 import { get } from "lodash-es";
 
@@ -39,14 +40,14 @@ export type Config = ConfigBase & {
 };
 
 export const generateFetchers = async (context: Context, config: Config) => {
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = tsCompat.createSourceFile(
     "index.ts",
     "",
     ts.ScriptTarget.Latest
   );
 
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
@@ -54,7 +55,7 @@ export const generateFetchers = async (context: Context, config: Config) => {
     nodes
       .map((node: ts.Node, i, nodes) => {
         return (
-          printer.printNode(ts.EmitHint.Unspecified, node, sourceFile) +
+          printer.printNode(tsCompat.EmitHint.Unspecified, node, sourceFile) +
           (ts.isJSDoc(node) ||
           (ts.isImportDeclaration(node) &&
             nodes[i + 1] &&
@@ -105,14 +106,14 @@ export const generateFetchers = async (context: Context, config: Config) => {
   } else {
     const fetcherSourceText = await context.readFile(`${fetcherFilename}.ts`);
 
-    const fetcherSourceFile = ts.createSourceFile(
+    const fetcherSourceFile = tsCompat.createSourceFile(
       `${fetcherFilename}.ts`,
       fetcherSourceText,
       ts.ScriptTarget.Latest
     );
 
     // Lookup for {prefix}FetcherExtraProps declaration
-    ts.forEachChild(fetcherSourceFile, (node) => {
+    fetcherSourceFile.forEachChild((node: ts.Node) => {
       if (
         ts.isTypeAliasDeclaration(node) &&
         (node.name.text ||
