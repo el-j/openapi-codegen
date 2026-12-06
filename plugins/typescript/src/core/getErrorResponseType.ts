@@ -1,4 +1,5 @@
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 import {
   ComponentsObject,
   isReferenceObject,
@@ -10,6 +11,7 @@ import {
 import { findCompatibleMediaType } from "./findCompatibleMediaType.js";
 import { getType } from "./schemaToTypeAliasDeclaration.js";
 import { pascalCase } from "case-anything";
+import { createTypeReference } from "./createTypeReference.js";
 
 export const clientErrorStatus = "ClientErrorStatus";
 export const serverErrorStatus = "ServerErrorStatus";
@@ -78,7 +80,7 @@ export const getErrorResponseType = ({
     [] as ts.TypeNode[]
   );
 
-  return f.createTypeReferenceNode("Fetcher.ErrorWrapper", [
+  return createTypeReference("Fetcher.ErrorWrapper", [
     responseTypes.length === 0
       ? f.createKeywordTypeNode(ts.SyntaxKind.UndefinedKeyword)
       : responseTypes.length === 1
@@ -93,7 +95,7 @@ const createStatusDeclaration = (
   status: string[]
 ): ts.TypeNode => {
   let statusType: ts.TypeNode = f.createLiteralTypeNode(
-    f.createNumericLiteral(statusCode)
+    f.createNumericLiteral(statusCode, 0)
   );
 
   if (
@@ -104,18 +106,20 @@ const createStatusDeclaration = (
       (s) => s.startsWith("4") && s !== "4xx"
     );
     if (usedClientCode.length > 0) {
-      statusType = f.createTypeReferenceNode("Exclude", [
-        f.createTypeReferenceNode(clientErrorStatus),
+      statusType = createTypeReference("Exclude", [
+        createTypeReference(clientErrorStatus),
         usedClientCode.length === 1
-          ? f.createLiteralTypeNode(f.createNumericLiteral(usedClientCode[0]))
+          ? f.createLiteralTypeNode(
+              f.createNumericLiteral(usedClientCode[0], 0)
+            )
           : f.createUnionTypeNode(
               usedClientCode.map((code) =>
-                f.createLiteralTypeNode(f.createNumericLiteral(code))
+                f.createLiteralTypeNode(f.createNumericLiteral(code, 0))
               )
             ),
       ]);
     } else {
-      statusType = f.createTypeReferenceNode(clientErrorStatus);
+      statusType = createTypeReference(clientErrorStatus);
     }
   }
 
@@ -127,18 +131,20 @@ const createStatusDeclaration = (
       (s) => s.startsWith("5") && s !== "5xx"
     );
     if (usedServerCode.length > 0) {
-      statusType = f.createTypeReferenceNode("Exclude", [
-        f.createTypeReferenceNode(serverErrorStatus),
+      statusType = createTypeReference("Exclude", [
+        createTypeReference(serverErrorStatus),
         usedServerCode.length === 1
-          ? f.createLiteralTypeNode(f.createNumericLiteral(usedServerCode[0]))
+          ? f.createLiteralTypeNode(
+              f.createNumericLiteral(usedServerCode[0], 0)
+            )
           : f.createUnionTypeNode(
               usedServerCode.map((code) =>
-                f.createLiteralTypeNode(f.createNumericLiteral(code))
+                f.createLiteralTypeNode(f.createNumericLiteral(code, 0))
               )
             ),
       ]);
     } else {
-      statusType = f.createTypeReferenceNode(serverErrorStatus);
+      statusType = createTypeReference(serverErrorStatus);
     }
   }
 
@@ -149,23 +155,23 @@ const createStatusDeclaration = (
   ) {
     const otherCodes = status.filter((s) => s !== "default");
     if (otherCodes.length > 0) {
-      statusType = f.createTypeReferenceNode("Exclude", [
+      statusType = createTypeReference("Exclude", [
         f.createUnionTypeNode([
-          f.createTypeReferenceNode(clientErrorStatus),
-          f.createTypeReferenceNode(serverErrorStatus),
+          createTypeReference(clientErrorStatus),
+          createTypeReference(serverErrorStatus),
         ]),
         otherCodes.length === 1
-          ? f.createLiteralTypeNode(f.createNumericLiteral(otherCodes[0]))
+          ? f.createLiteralTypeNode(f.createNumericLiteral(otherCodes[0], 0))
           : f.createUnionTypeNode(
               otherCodes.map((code) =>
-                f.createLiteralTypeNode(f.createNumericLiteral(code))
+                f.createLiteralTypeNode(f.createNumericLiteral(code, 0))
               )
             ),
       ]);
     } else {
       statusType = f.createUnionTypeNode([
-        f.createTypeReferenceNode(clientErrorStatus),
-        f.createTypeReferenceNode(serverErrorStatus),
+        createTypeReference(clientErrorStatus),
+        createTypeReference(serverErrorStatus),
       ]);
     }
   }
@@ -179,7 +185,17 @@ const createStatusDeclaration = (
   }
 
   return f.createTypeLiteralNode([
-    f.createPropertySignature(undefined, "status", undefined, statusType),
-    f.createPropertySignature(undefined, "payload", undefined, type),
+    f.createPropertySignatureDeclaration(
+      undefined,
+      f.createIdentifier("status"),
+      undefined,
+      statusType
+    ),
+    f.createPropertySignatureDeclaration(
+      undefined,
+      f.createIdentifier("payload"),
+      undefined,
+      type
+    ),
   ]);
 };

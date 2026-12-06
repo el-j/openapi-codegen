@@ -1,5 +1,6 @@
-import { factory as f } from "typescript";
-import type * as ts from "typescript";
+import { SyntaxKind } from "typescript/ast";
+import * as f from "typescript/ast/factory";
+import type * as ts from "typescript/ast";
 import { analyzeImportUsage } from "./analyzeImportUsage.js";
 
 /**
@@ -16,18 +17,21 @@ export const createNamedImport = (
   isTypeOnly = false
 ) => {
   const fnNames = Array.isArray(fnName) ? fnName : [fnName];
+  const importClause = f.createImportClause(
+    isTypeOnly ? SyntaxKind.TypeKeyword : undefined,
+    undefined,
+    f.createNamedImports(
+      fnNames.map((name) =>
+        f.createImportSpecifier(false, undefined, f.createIdentifier(name))
+      )
+    )
+  );
+  Object.defineProperty(importClause, "isTypeOnly", { value: isTypeOnly });
+
   return f.createImportDeclaration(
     undefined,
-    f.createImportClause(
-      isTypeOnly,
-      undefined,
-      f.createNamedImports(
-        fnNames.map((name) =>
-          f.createImportSpecifier(false, undefined, f.createIdentifier(name))
-        )
-      )
-    ),
-    f.createStringLiteral(filename),
+    importClause,
+    f.createStringLiteral(filename, 0),
     undefined
   );
 };
@@ -79,10 +83,17 @@ export const createNamedImportWithTypes = (
     ),
   ];
 
+  const importClause = f.createImportClause(
+    undefined,
+    undefined,
+    f.createNamedImports(allImports)
+  );
+  Object.defineProperty(importClause, "isTypeOnly", { value: false });
+
   return f.createImportDeclaration(
     undefined,
-    f.createImportClause(false, undefined, f.createNamedImports(allImports)),
-    f.createStringLiteral(filename),
+    importClause,
+    f.createStringLiteral(filename, 0),
     undefined
   );
 };
