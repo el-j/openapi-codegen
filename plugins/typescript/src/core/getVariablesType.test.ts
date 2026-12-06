@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { print } from "../testUtils.js";
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 import { getVariablesType } from "./getVariablesType.js";
 
 describe("getVariableType", () => {

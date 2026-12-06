@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vite-plus/test";
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import { factory as f } from "../typescript.js";
 import { analyzeImportUsage } from "./analyzeImportUsage.js";
 
 // Helper to set parent references for TypeScript AST nodes
@@ -10,11 +11,9 @@ const setParentReferences = <T extends ts.Node>(node: T): T => {
       writable: true,
       configurable: true,
     });
-    ts.forEachChild(child, (grandChild) =>
-      setParent(grandChild as ts.Node, child)
-    );
+    child.forEachChild((grandChild) => setParent(grandChild as ts.Node, child));
   }
-  ts.forEachChild(node, (child) => setParent(child as ts.Node, node));
+  node.forEachChild((child) => setParent(child as ts.Node, node));
   return node;
 };
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { OpenAPIObject, SchemaObject } from "openapi3-ts/oas30";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "../typescript.js";
 import { schemaToEnumDeclaration } from "./schemaToEnumDeclaration.js";
 import { OpenAPIComponentType } from "./schemaToTypeAliasDeclaration.js";
 
@@ -148,20 +149,20 @@ const printSchema = (
     openAPIDocument: { components },
   });
 
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = tsCompat.createSourceFile(
     "index.ts",
     "",
     ts.ScriptTarget.Latest
   );
 
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
   return nodes
     .map((node: ts.Node) =>
-      printer.printNode(ts.EmitHint.Unspecified, node, sourceFile)
+      printer.printNode(tsCompat.EmitHint.Unspecified, node, sourceFile)
     )
     .join("\n");
 };

@@ -1,6 +1,7 @@
 import { it, describe, expect } from "vite-plus/test";
 import { omit } from "lodash-es";
-import ts, { factory } from "typescript";
+import * as ts from "typescript/ast";
+import * as factory from "typescript/ast/factory";
 import { OperationObject } from "openapi3-ts/oas30";
 
 import { petstore } from "../fixtures/petstore.js";
@@ -14,7 +15,9 @@ describe("getOperationTypes", () => {
       operation: petstore.paths["/pets"].get as OperationObject,
       openAPIDocument: petstore,
       printNodes: () => "",
-      variablesExtraPropsType: factory.createTypeReferenceNode("ExtraProps"),
+      variablesExtraPropsType: factory.createTypeReferenceNode(
+        factory.createIdentifier("ExtraProps")
+      ),
     });
 
     expect(print(output.declarationNodes[3])).toMatchInlineSnapshot(`
@@ -51,7 +54,9 @@ describe("getOperationTypes", () => {
       ) as OperationObject,
       openAPIDocument: petstore,
       printNodes: () => "",
-      variablesExtraPropsType: factory.createTypeReferenceNode("ExtraProps"),
+      variablesExtraPropsType: factory.createTypeReferenceNode(
+        factory.createIdentifier("ExtraProps")
+      ),
     });
 
     expect(print(output.declarationNodes[2])).toMatchInlineSnapshot(

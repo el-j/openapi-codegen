@@ -1,9 +1,14 @@
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "./typescript.js";
 
-const sourceFile = ts.createSourceFile("index.ts", "", ts.ScriptTarget.Latest);
+const sourceFile = tsCompat.createSourceFile(
+  "index.ts",
+  "",
+  ts.ScriptTarget.Latest
+);
 
-const printer = ts.createPrinter({
-  newLine: ts.NewLineKind.LineFeed,
+const printer = tsCompat.createPrinter({
+  newLine: tsCompat.NewLineKind.LineFeed,
   removeComments: false,
 });
 
@@ -11,7 +16,7 @@ const printer = ts.createPrinter({
  * Print a typescript node
  */
 export const print = (node: ts.Node) =>
-  printer.printNode(ts.EmitHint.Unspecified, node, sourceFile);
+  printer.printNode(tsCompat.EmitHint.Unspecified, node, sourceFile);
 
 /**
  * Create a mock (like `vi.fn()`) with embedded prettier step.

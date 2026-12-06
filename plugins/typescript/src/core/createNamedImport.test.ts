@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vite-plus/test";
 import { createNamedImport, shouldUseTypeImport } from "./createNamedImport.js";
 import { analyzeImportUsage } from "./analyzeImportUsage.js";
-import { factory as f } from "typescript";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 
 // Helper function to set parent references in AST nodes
 const setParentReferences = (node: ts.Node): ts.Node => {
@@ -74,7 +74,13 @@ describe("analyzeImportUsage", () => {
   it("should detect value usage", () => {
     const nodes = [
       setParentReferences(
-        f.createCallExpression(f.createIdentifier("fetchData"), undefined, [])
+        f.createCallExpression(
+          f.createIdentifier("fetchData"),
+          undefined,
+          undefined,
+          [],
+          0
+        )
       ),
     ];
 
@@ -92,7 +98,13 @@ describe("analyzeImportUsage", () => {
         )
       ),
       setParentReferences(
-        f.createCallExpression(f.createIdentifier("User"), undefined, [])
+        f.createCallExpression(
+          f.createIdentifier("User"),
+          undefined,
+          undefined,
+          [],
+          0
+        )
       ),
     ];
 
