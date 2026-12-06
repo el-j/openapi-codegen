@@ -1,7 +1,9 @@
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "typescript";
 import type { Import } from "../types/index.js";
+import { getText } from "../utils/getText.js";
 
-const { factory: f } = ts;
+const { factory: f } = tsCompat;
 
 interface AddImportsOptions {
   /**
@@ -47,9 +49,9 @@ export function updateConfig({
     }
   );
 
-  const addImportsAndConfigProperty: ts.TransformerFactory<ts.SourceFile> = (
-    context
-  ) => {
+  const addImportsAndConfigProperty: (
+    context: unknown
+  ) => (node: ts.SourceFile) => ts.SourceFile = (context) => {
     const visit = (node: ts.Node): ts.Node => {
       node = (
         ts.visitEachChild as unknown as (
@@ -123,19 +125,20 @@ export function updateConfig({
       return node;
     };
 
-    return (node) => ts.visitNode(node, visit, ts.isSourceFile);
+    return (node: ts.SourceFile) =>
+      ts.visitNode(node, visit, ts.isSourceFile) as ts.SourceFile;
   };
 
   const {
     transformed: [sourceFileWithImports],
-  } = ts.transform(sourceFile, [addImportsAndConfigProperty]);
+  } = tsCompat.transform(sourceFile, [addImportsAndConfigProperty]);
 
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
-  return ts.createSourceFile(
+  return tsCompat.createSourceFile(
     "index.ts",
     createImportStatements(toInsert) + printer.printFile(sourceFileWithImports),
     ts.ScriptTarget.ESNext
@@ -145,13 +148,13 @@ export function updateConfig({
 function createImportStatements(imports: Map<string, string[]>) {
   if (imports.size === 0) return "";
 
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = tsCompat.createSourceFile(
     "index.ts",
     "",
     ts.ScriptTarget.ESNext
   );
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
@@ -179,17 +182,7 @@ function createImportStatements(imports: Map<string, string[]>) {
 
   return statements
     .map((statement) =>
-      printer.printNode(ts.EmitHint.Unspecified, statement, sourceFile)
+      printer.printNode(tsCompat.EmitHint.Unspecified, statement, sourceFile)
     )
     .join("\n");
-}
-
-function getText(expression: ts.Expression) {
-  try {
-    return (
-      ((expression as unknown as Record<string, unknown>).text as string) ?? ""
-    );
-  } catch {
-    return "";
-  }
 }

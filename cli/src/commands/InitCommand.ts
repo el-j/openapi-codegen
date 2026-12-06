@@ -2,7 +2,8 @@ import * as prompt from "@clack/prompts";
 import { Command, Option } from "clipanion";
 import { posix as path } from "path";
 import fsExtra from "fs-extra";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "typescript";
 import { highlight } from "cli-highlight";
 import { camelCase } from "case-anything";
 
@@ -54,7 +55,7 @@ export class InitCommand extends Command {
   private async getConfigSourceFile(userConfigPath: string) {
     if (fsExtra.existsSync(userConfigPath)) {
       const sourceText = await fsExtra.readFile(userConfigPath, "utf-8");
-      const sourceFile = ts.createSourceFile(
+      const sourceFile = tsCompat.createSourceFile(
         "openapi-codegen.config.ts",
         sourceText,
         ts.ScriptTarget.Latest
@@ -92,7 +93,7 @@ export class InitCommand extends Command {
     }
 
     // Load and return emptyConfig.ts
-    const sourceFile = ts.createSourceFile(
+    const sourceFile = tsCompat.createSourceFile(
       "openapi-codegen.config.ts",
       emptyConfig,
       ts.ScriptTarget.Latest
@@ -222,8 +223,8 @@ export class InitCommand extends Command {
       configProperty,
     });
 
-    const printer = ts.createPrinter({
-      newLine: ts.NewLineKind.LineFeed,
+    const printer = tsCompat.createPrinter({
+      newLine: tsCompat.NewLineKind.LineFeed,
       removeComments: false,
     });
 

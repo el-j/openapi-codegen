@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "typescript";
 import { generateConfigProperty } from "./generateConfigProperty.js";
 
 describe("generateConfigProperty", () => {
@@ -108,12 +109,16 @@ describe("generateConfigProperty", () => {
 });
 
 // Helpers
-const sourceFile = ts.createSourceFile("index.ts", "", ts.ScriptTarget.Latest);
+const sourceFile = tsCompat.createSourceFile(
+  "index.ts",
+  "",
+  ts.ScriptTarget.Latest
+);
 
-const printer = ts.createPrinter({
-  newLine: ts.NewLineKind.LineFeed,
+const printer = tsCompat.createPrinter({
+  newLine: tsCompat.NewLineKind.LineFeed,
   removeComments: false,
 });
 
 const print = (node: ts.Node) =>
-  printer.printNode(ts.EmitHint.Unspecified, node, sourceFile);
+  printer.printNode(tsCompat.EmitHint.Unspecified, node, sourceFile);

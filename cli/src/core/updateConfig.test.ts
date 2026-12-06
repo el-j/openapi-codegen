@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "typescript";
 import { updateConfig } from "./updateConfig.js";
 
 describe("updateConfig", () => {
-  const configProperty = ts.factory.createPropertyAssignment(
+  const configProperty = tsCompat.factory.createPropertyAssignment(
     "test",
-    ts.factory.createObjectLiteralExpression([], false)
+    tsCompat.factory.createObjectLiteralExpression([], false)
   );
 
   it("should add import statement if not already existing", () => {
@@ -13,7 +14,7 @@ describe("updateConfig", () => {
 
     // This comment should stay
     export default defineConfig({})`;
-    const sourceFile = ts.createSourceFile(
+    const sourceFile = tsCompat.createSourceFile(
       "openapi-codegen.config.ts",
       sourceText,
       ts.ScriptTarget.Latest
@@ -49,7 +50,7 @@ describe("updateConfig", () => {
     export default defineConfig({
       plop: {}
     })`;
-    const sourceFile = ts.createSourceFile(
+    const sourceFile = tsCompat.createSourceFile(
       "openapi-codegen.config.ts",
       sourceText,
       ts.ScriptTarget.Latest
@@ -83,7 +84,7 @@ describe("updateConfig", () => {
     import { renameComponent, generateReactQueryComponents } from "@openapi-codegen/typescript";
 
     export default defineConfig({})`;
-    const sourceFile = ts.createSourceFile(
+    const sourceFile = tsCompat.createSourceFile(
       "openapi-codegen.config.ts",
       sourceText,
       ts.ScriptTarget.Latest
@@ -113,7 +114,7 @@ describe("updateConfig", () => {
 });
 
 // Helpers
-const printer = ts.createPrinter({
-  newLine: ts.NewLineKind.LineFeed,
+const printer = tsCompat.createPrinter({
+  newLine: tsCompat.NewLineKind.LineFeed,
   removeComments: false,
 });
