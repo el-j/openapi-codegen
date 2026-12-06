@@ -668,29 +668,6 @@ export function addSyntheticLeadingComment(
   node.__leadingComments.push({ kind, text, hasTrailingNewLine });
 }
 
-export function createScanner(
-  _arg1?: any,
-  _arg2?: any,
-  _arg3?: any,
-  textInitial?: string
-) {
-  let text = textInitial;
-  if (typeof _arg3 === "string") {
-    text = _arg3;
-  } else if (typeof _arg1 === "string") {
-    text = _arg1;
-  }
-  const scanner = ast.createScanner(false, 0, text);
-  return {
-    ...scanner,
-    getTokenPos: () => scanner.getTokenStart(),
-    scan: () => scanner.scan(),
-    getToken: () => scanner.getToken(),
-    getTokenText: () => scanner.getTokenText(),
-    getTokenEnd: () => scanner.getTokenEnd(),
-  };
-}
-
 let remoteNodePatched = false;
 export function createSourceFile(
   fileName: string,
@@ -817,7 +794,6 @@ const tsCompat = {
   NewLineKind,
   addSyntheticLeadingComment,
   createPrinter,
-  createScanner,
   createSourceFile,
   forEachChild,
   transform,
