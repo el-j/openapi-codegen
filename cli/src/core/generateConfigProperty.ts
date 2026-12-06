@@ -1,8 +1,7 @@
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import { factory } from "typescript";
 
 import type { Config, Import, Plugin } from "../types/index.js";
-
-const { factory } = ts;
 
 export type GenerateConfigOptions = {
   /**
