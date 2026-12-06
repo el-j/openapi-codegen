@@ -785,6 +785,12 @@ function visitEachChild(node: any, visitor: any, _context?: any) {
   return (ast as any).visitEachChild(node, visitor);
 }
 
+/**
+ * @deprecated Use `typescript/ast`, `typescript/ast/factory`, and
+ * `typescript/sync` directly. This facade remains only until native
+ * synthetic-comment printing supports the generated JSDoc output without
+ * compatibility injection.
+ */
 const tsCompat = {
   ...ast,
   ...is,
