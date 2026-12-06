@@ -1,5 +1,6 @@
 import * as c from "case-anything";
-import ts from "typescript";
+import * as ts from "typescript/ast";
+import tsCompat from "../typescript.js";
 
 import { ReferenceObject, SchemaObject } from "openapi3-ts/oas30";
 import { createWatermark } from "../core/createWatermark.js";
@@ -34,14 +35,14 @@ export const generateSchemaTypes = async (
     throw new Error("No components founds!");
   }
 
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = tsCompat.createSourceFile(
     "index.ts",
     "",
     ts.ScriptTarget.Latest
   );
 
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
@@ -49,7 +50,7 @@ export const generateSchemaTypes = async (
     nodes
       .map((node: ts.Node) => {
         return (
-          printer.printNode(ts.EmitHint.Unspecified, node, sourceFile) +
+          printer.printNode(tsCompat.EmitHint.Unspecified, node, sourceFile) +
           (ts.isJSDoc(node) ? "" : "\n")
         );
       })
