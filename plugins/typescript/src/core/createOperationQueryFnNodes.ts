@@ -1,6 +1,7 @@
 import { camelCase } from "case-anything";
 import { OperationObject } from "openapi3-ts/oas30";
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import { factory as f } from "../typescript.js";
 import { camelizedPathParams } from "./camelizedPathParams.js";
 
 /**

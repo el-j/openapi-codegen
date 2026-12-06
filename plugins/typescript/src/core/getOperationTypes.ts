@@ -4,7 +4,8 @@ import {
   OperationObject,
   PathItemObject,
 } from "openapi3-ts/oas30";
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 
 import { getParamsGroupByType } from "./getParamsGroupByType.js";
 import { getRequestBodyType } from "./getRequestBodyType.js";
@@ -14,6 +15,7 @@ import { isRequestBodyOptional } from "./isRequestBodyOptional.js";
 import { paramsToSchema } from "./paramsToSchema.js";
 import { schemaToTypeAliasDeclaration } from "./schemaToTypeAliasDeclaration.js";
 import { getErrorResponseType } from "./getErrorResponseType.js";
+import { createTypeReference } from "./createTypeReference.js";
 
 export type GetOperationTypesOptions = {
   operationId: string;
@@ -134,28 +136,28 @@ export const getOperationTypes = ({
   const errorTypeIdentifier = pascalCase(`${operationId}Error`);
   declarationNodes.push(
     f.createTypeAliasDeclaration(
-      [f.createModifier(ts.SyntaxKind.ExportKeyword)],
+      [f.createToken(ts.SyntaxKind.ExportKeyword)],
       f.createIdentifier(errorTypeIdentifier),
       undefined,
       errorType
     )
   );
 
-  errorType = f.createTypeReferenceNode(errorTypeIdentifier);
+  errorType = createTypeReference(errorTypeIdentifier);
 
   // Export data type if needed
   if (shouldExtractNode(dataType)) {
     const dataTypeIdentifier = pascalCase(`${operationId}Response`);
     declarationNodes.push(
       f.createTypeAliasDeclaration(
-        [f.createModifier(ts.SyntaxKind.ExportKeyword)],
+        [f.createToken(ts.SyntaxKind.ExportKeyword)],
         f.createIdentifier(dataTypeIdentifier),
         undefined,
         dataType
       )
     );
 
-    dataType = f.createTypeReferenceNode(dataTypeIdentifier);
+    dataType = createTypeReference(dataTypeIdentifier);
   }
 
   // Export requestBody type if needed
@@ -163,29 +165,29 @@ export const getOperationTypes = ({
     const requestBodyIdentifier = pascalCase(`${operationId}RequestBody`);
     declarationNodes.push(
       f.createTypeAliasDeclaration(
-        [f.createModifier(ts.SyntaxKind.ExportKeyword)],
+        [f.createToken(ts.SyntaxKind.ExportKeyword)],
         f.createIdentifier(requestBodyIdentifier),
         undefined,
         requestBodyType
       )
     );
 
-    requestBodyType = f.createTypeReferenceNode(requestBodyIdentifier);
+    requestBodyType = createTypeReference(requestBodyIdentifier);
   }
 
   const pathParamsType =
     pathParams.length > 0
-      ? f.createTypeReferenceNode(`${pascalCase(operationId)}PathParams`)
+      ? createTypeReference(`${pascalCase(operationId)}PathParams`)
       : f.createTypeLiteralNode([]);
 
   const queryParamsType =
     queryParams.length > 0
-      ? f.createTypeReferenceNode(`${pascalCase(operationId)}QueryParams`)
+      ? createTypeReference(`${pascalCase(operationId)}QueryParams`)
       : f.createTypeLiteralNode([]);
 
   const headersType =
     headerParams.length > 0
-      ? f.createTypeReferenceNode(`${pascalCase(operationId)}Headers`)
+      ? createTypeReference(`${pascalCase(operationId)}Headers`)
       : f.createTypeLiteralNode([]);
 
   // Generate fetcher variables type
@@ -215,14 +217,14 @@ export const getOperationTypes = ({
   if (variablesType.kind !== ts.SyntaxKind.VoidKeyword) {
     declarationNodes.push(
       f.createTypeAliasDeclaration(
-        [f.createModifier(ts.SyntaxKind.ExportKeyword)],
+        [f.createToken(ts.SyntaxKind.ExportKeyword)],
         f.createIdentifier(variablesIdentifier),
         undefined,
         variablesType
       )
     );
 
-    variablesType = f.createTypeReferenceNode(variablesIdentifier);
+    variablesType = createTypeReference(variablesIdentifier);
   }
 
   return {

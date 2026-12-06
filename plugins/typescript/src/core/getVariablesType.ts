@@ -1,4 +1,5 @@
-import ts, { factory as f } from "typescript";
+import * as ts from "typescript/ast";
+import * as f from "typescript/ast/factory";
 
 /**
  * Get fetcher variables types from the operation types
@@ -33,7 +34,7 @@ export const getVariablesType = ({
 
   if (hasProperties(requestBodyType)) {
     variablesItems.push(
-      f.createPropertySignature(
+      f.createPropertySignatureDeclaration(
         undefined,
         f.createIdentifier("body"),
         requestBodyOptional
@@ -45,7 +46,7 @@ export const getVariablesType = ({
   }
   if (hasProperties(headersType)) {
     variablesItems.push(
-      f.createPropertySignature(
+      f.createPropertySignatureDeclaration(
         undefined,
         f.createIdentifier("headers"),
         headersOptional
@@ -57,7 +58,7 @@ export const getVariablesType = ({
   }
   if (hasProperties(pathParamsType)) {
     variablesItems.push(
-      f.createPropertySignature(
+      f.createPropertySignatureDeclaration(
         undefined,
         f.createIdentifier("pathParams"),
         pathParamsOptional
@@ -69,7 +70,7 @@ export const getVariablesType = ({
   }
   if (hasProperties(queryParamsType)) {
     variablesItems.push(
-      f.createPropertySignature(
+      f.createPropertySignatureDeclaration(
         undefined,
         f.createIdentifier("queryParams"),
         queryParamsOptional

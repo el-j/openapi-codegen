@@ -10,11 +10,9 @@ import {
   isSchemaObject,
 } from "openapi3-ts/oas30";
 import pluralize from "pluralize";
-import ts, {
-  factory as f,
-  isIdentifierPart,
-  isIdentifierStart,
-} from "typescript";
+import * as ts from "typescript/ast";
+import { isIdentifierPart, isIdentifierStart } from "typescript/ast";
+import tsCompat, { factory as f } from "../typescript.js";
 import { convertNumberToWord } from "../utils/getEnumProperties.js";
 import { isValidIdentifier } from "../utils/isValidIdentifier.js";
 import { getReferenceSchema } from "./getReference.js";
@@ -838,23 +836,23 @@ const sanitizeDescription = (description?: string) => {
  * @param jsDocComment
  */
 const addJSDocToNode = (node: ts.Node, jsDocComment: ts.JSDoc) => {
-  const sourceFile = ts.createSourceFile(
+  const sourceFile = tsCompat.createSourceFile(
     "index.ts",
     "",
     ts.ScriptTarget.Latest
   );
 
-  const printer = ts.createPrinter({
-    newLine: ts.NewLineKind.LineFeed,
+  const printer = tsCompat.createPrinter({
+    newLine: tsCompat.NewLineKind.LineFeed,
     removeComments: false,
   });
 
   const jsDocString = printer
-    .printNode(ts.EmitHint.Unspecified, jsDocComment, sourceFile)
+    .printNode(tsCompat.EmitHint.Unspecified, jsDocComment, sourceFile)
     .replace(/^( )*(\/\*)?\*?( *)/g, "") // Remove opening comment notations
     .replace("*/", ""); // Remove closing comment notation
 
-  ts.addSyntheticLeadingComment(
+  tsCompat.addSyntheticLeadingComment(
     node,
     ts.SyntaxKind.MultiLineCommentTrivia,
     "*" + jsDocString, // https://github.com/microsoft/TypeScript/issues/17146

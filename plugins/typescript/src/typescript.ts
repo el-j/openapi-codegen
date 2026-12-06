@@ -8,7 +8,7 @@ import { API } from "typescript/sync";
 export * from "typescript/ast";
 export * from "typescript/ast/is";
 
-export function isJSDoc(node: any) {
+function isJSDoc(node: any) {
   return node?._isJSDoc === true || is.isJSDoc(node);
 }
 
@@ -452,7 +452,7 @@ export const factory = {
     });
     return clause;
   },
-  createJSDocComment(comment?: any, tags?: any) {
+  createJSDocComment(comment?: any, tags?: any): any {
     return {
       kind: ast.SyntaxKind.JSDoc,
       _isJSDoc: true,
@@ -467,7 +467,7 @@ export const factory = {
     _typeExpression?: any,
     _isNameFirst?: boolean,
     _comment?: any
-  ) {
+  ): any {
     const tagNameStr =
       typeof tagName === "string"
         ? tagName
@@ -606,7 +606,7 @@ function injectInnerComments(root: any, text: string): string {
   return lines.join("\n");
 }
 
-export function createPrinter(_options?: {
+function createPrinter(_options?: {
   newLine?: NewLineKind;
   removeComments?: boolean;
 }) {
@@ -656,7 +656,7 @@ export function createPrinter(_options?: {
   };
 }
 
-export function addSyntheticLeadingComment(
+function addSyntheticLeadingComment(
   node: any,
   kind: any,
   text: string,
@@ -669,7 +669,7 @@ export function addSyntheticLeadingComment(
 }
 
 let remoteNodePatched = false;
-export function createSourceFile(
+function createSourceFile(
   fileName: string,
   sourceText: string,
   _languageVersion?: any,
@@ -727,7 +727,7 @@ export function createSourceFile(
   return sf;
 }
 
-export function forEachChild(node: any, cb: (node: any) => any) {
+function forEachChild(node: any, cb: (node: any) => any) {
   if (
     node?.statements &&
     (Array.isArray(node.statements) ||
@@ -756,7 +756,7 @@ export function forEachChild(node: any, cb: (node: any) => any) {
   return undefined;
 }
 
-export function transform(
+function transform(
   source: any,
   transformers: Array<(context: any) => (node: any) => any>
 ) {
@@ -781,7 +781,7 @@ export function transform(
   };
 }
 
-export function visitEachChild(node: any, visitor: any, _context?: any) {
+function visitEachChild(node: any, visitor: any, _context?: any) {
   return (ast as any).visitEachChild(node, visitor);
 }
 
